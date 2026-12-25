@@ -2261,6 +2261,7 @@ const CERTS_DATA = [
   { title: 'Solution Architecture Sim',        org: 'AWS — Forage',            year: '2025', category: 'certificate', img: '/certs/aws.jpg'             },
   { title: 'R Programming',                    org: 'Simplilearn',             year: '2024', category: 'certificate', img: '/certs/r-programming.jpg'   },
   { title: 'Ignite Venture Program',           org: 'Wadhwani Foundation',     year: '2024', category: 'certificate', img: '/certs/ignite-venture.jpg'  },
+  { title: 'KGRCET CRT Assessment — Appreciation', org: 'ItsEasyNow AI · BKIT Solutions', year: '2026', category: 'certificate', img: '/certs/itseasynow-crt.jpg' },
   { title: 'Innovation Marathon — Excellence', org: 'SAP Code Unnati',         year: '2026', category: 'award',       img: '/certs/sap.jpg'             },
   { title: 'IdeaX PitchFest 2025',            org: 'IEC · Startups India',    year: '2025', category: 'award',       img: '/certs/iec-pitchfest.jpg'   },
   { title: 'Head of Operations — IKARUS',      org: 'KG Reddy College',        year: '2024', category: 'award',       img: '/certs/ikarus.jpg'          },
@@ -2272,9 +2273,13 @@ const CERTS_DATA = [
   { title: 'Data Science & ML Internship',     org: 'Upskill Campus',          year: '2026', category: 'internship',  img: '/certs/upskill-intern.jpg'  },
   { title: 'GenAI Data Analytics Simulation',  org: 'Tata Group — Forage',     year: '2026', category: 'internship',  img: '/certs/tata-forage.jpg'     },
   { title: 'Full Stack Developer Internship',  org: 'IntellioAI',              year: '2026', category: 'internship',  img: '/certs/intellioai.jpg'      },
+  { title: 'AI GTM Engineer Internship',       org: 'GLIDEE.AI · Valancify',   year: '2026', category: 'internship',  img: '/certs/glidee-intern.jpg'   },
+  { title: 'AI Automation & Intelligent Solutions', org: 'BharatCares · AICTE · IBM', year: '2026', category: 'internship', img: '/certs/csrbox-intern.jpg' },
   { title: 'IBM SkillsBuild AI Automation',    org: 'CSRBOX · AICTE',          year: '2026', category: 'offer',       img: '/certs/csrbox-offer.jpg'    },
   { title: 'ML Internship Offer',              org: 'FlyRank AI',              year: '2026', category: 'offer',       img: '/certs/flyrank-offer.jpg'   },
   { title: 'Data Science Internship Offer',    org: 'Upskill Campus',          year: '2026', category: 'offer',       img: '/certs/upskill-offer.jpg'   },
+  { title: 'AI GTM Engineer Intern Offer (Page 1)', org: 'GLIDEE.AI · Valancify', year: '2026', category: 'offer', img: '/certs/glidee-offer.jpg'    },
+  { title: 'AI GTM Engineer Intern Offer (Signed)', org: 'GLIDEE.AI · Valancify', year: '2026', category: 'offer', img: '/certs/glidee-offer-p2.jpg' },
 ]
 
 const CERT_CATS = [
@@ -2288,239 +2293,645 @@ const CERT_CATS = [
 function CertificatesSection() {
   const [activeCat,  setActiveCat]  = useState('all')
   const [activeIdx,  setActiveIdx]  = useState(0)
-  const [fullscreen, setFullscreen] = useState<{img:string;title:string;org:string;year:string;cat:string}|null>(null)
-  const stripRef = useRef<HTMLDivElement>(null)
+  const [fullscreen, setFullscreen] = useState(false)
+  const [revealed,   setRevealed]   = useState(false)
 
-  const ALL_CATS = [
-    { key:'all', label:'All', icon:'◈', color:'#94a3b8' },
-    ...CERT_CATS,
+  const TABS = [
+    { key: 'all',         label: 'All' },
+    { key: 'certificate', label: 'Certificates' },
+    { key: 'award',       label: 'Awards' },
+    { key: 'hackathon',   label: 'Hackathons' },
+    { key: 'internship',  label: 'Internships' },
+    { key: 'offer',       label: 'Offers' },
   ]
-  const filtered   = activeCat === 'all' ? CERTS_DATA : CERTS_DATA.filter(c => c.category === activeCat)
-  const safeIdx    = Math.min(activeIdx, Math.max(filtered.length - 1, 0))
-  const current    = filtered[safeIdx]
-  const catMeta    = (key: string) => CERT_CATS.find(c => c.key === key) ?? CERT_CATS[0]
-  const curCat     = catMeta(current?.category ?? '')
-  const selectCat  = (key: string) => { setActiveCat(key); setActiveIdx(0) }
-  const go         = (dir: 1 | -1) => setActiveIdx(i => Math.max(0, Math.min(filtered.length - 1, i + dir)))
 
-  /* Keep active thumbnail visible in filmstrip */
+  const filtered = activeCat === 'all'
+    ? CERTS_DATA
+    : CERTS_DATA.filter(c => c.category === activeCat)
+
+  const total   = filtered.length
+  const safeIdx = total > 0 ? Math.min(activeIdx, total - 1) : 0
+  const current = filtered[safeIdx] ?? null
+  const prev    = total > 1 ? filtered[(safeIdx - 1 + total) % total] : null
+  const next    = total > 1 ? filtered[(safeIdx + 1) % total] : null
+
+  const catLabel = (key: string) => TABS.find(t => t.key === key)?.label ?? 'Credential'
+
+  const selectCat = (key: string) => {
+    setActiveCat(key)
+    setActiveIdx(0)
+  }
+
+  const go = useCallback((dir: 1 | -1) => {
+    if (total <= 1) return
+    setActiveIdx(i => (i + dir + total) % total)
+  }, [total])
+
   useEffect(() => {
-    const strip = stripRef.current
-    if (!strip) return
-    const thumb = strip.children[safeIdx] as HTMLElement | undefined
-    thumb?.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' })
-  }, [safeIdx, activeCat])
+    const t = setTimeout(() => setRevealed(true), 80)
+    return () => clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') go(1)
+      else if (e.key === 'ArrowLeft') go(-1)
+      else if (e.key === 'Escape' && fullscreen) setFullscreen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [go, fullscreen])
+
+  const progressPct = total > 1 ? ((safeIdx) / (total - 1)) * 100 : 100
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', height:'calc(100vh - 116px)', background:'#07080d', overflow:'hidden' }}>
+    <div style={{
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      overflow: 'hidden',
+      background: '#060608',
+      padding: '26px 40px 24px',
+      boxSizing: 'border-box',
+    }}>
+      {/* Whisper-soft warm gold radial spotlight */}
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        background: 'radial-gradient(ellipse 55% 48% at 50% 46%, rgba(212,175,55,0.085) 0%, rgba(212,175,55,0.02) 42%, transparent 72%)',
+        pointerEvents: 'none',
+      }} />
+      {/* Subtle architectural vignette */}
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        background: 'radial-gradient(ellipse 90% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)',
+        pointerEvents: 'none',
+      }} />
 
-      {/* ── HEADER ──────────────────────────── */}
-      <div style={{ padding:'18px 40px 0', flexShrink:0 }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:14 }}>
-          <h2 style={{ fontSize:20, fontWeight:900, color:'#f1f5f9', margin:0, letterSpacing:'-0.02em' }}>
-            Certificates <span style={{ color:'#1e293b' }}>&amp;</span>{' '}
-            <span style={{ color:'#334155' }}>Awards</span>
-          </h2>
-          {/* Nav counter */}
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-            <button onClick={() => go(-1)} disabled={safeIdx === 0} style={{
-              width:32, height:32, borderRadius:'50%', border:'1px solid rgba(255,255,255,0.1)',
-              background: safeIdx === 0 ? 'transparent' : 'rgba(255,255,255,0.06)',
-              color: safeIdx === 0 ? '#1e293b' : '#94a3b8',
-              fontSize:16, cursor: safeIdx === 0 ? 'default' : 'pointer',
-              display:'flex', alignItems:'center', justifyContent:'center', transition:'all 0.18s',
-            }}>‹</button>
-            <span style={{ fontSize:11, fontWeight:700, color:'#334155', minWidth:54, textAlign:'center' }}>
-              {safeIdx + 1} / {filtered.length}
+      {/* ── MINIMAL EDITORIAL HEADER ── */}
+      <div style={{
+        position: 'relative',
+        zIndex: 3,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 14,
+        opacity: revealed ? 1 : 0,
+        transform: revealed ? 'translateY(0)' : 'translateY(-10px)',
+        transition: 'opacity 0.65s ease, transform 0.65s ease',
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <p style={{
+            fontSize: 9.5,
+            fontFamily: 'monospace',
+            letterSpacing: '0.38em',
+            textTransform: 'uppercase',
+            color: '#c9a84c',
+            margin: '0 0 6px',
+            fontWeight: 600,
+          }}>
+            07 &nbsp;&middot;&nbsp; Credentials &amp; Honors
+          </p>
+          <h2 style={{
+            fontSize: 'clamp(24px, 3vw, 36px)',
+            fontWeight: 600,
+            color: '#f8f6f0',
+            margin: 0,
+            letterSpacing: '-0.025em',
+            lineHeight: 1.08,
+          }}>
+            Selected{' '}
+            <span style={{
+              fontFamily: "Georgia, 'Times New Roman', serif",
+              fontStyle: 'italic',
+              fontWeight: 400,
+              background: 'linear-gradient(135deg, #f5e2a3 0%, #d4af37 55%, #b58d22 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}>
+              Credentials
             </span>
-            <button onClick={() => go(1)} disabled={safeIdx === filtered.length - 1} style={{
-              width:32, height:32, borderRadius:'50%', border:'1px solid rgba(255,255,255,0.1)',
-              background: safeIdx === filtered.length - 1 ? 'transparent' : 'rgba(255,255,255,0.06)',
-              color: safeIdx === filtered.length - 1 ? '#1e293b' : '#94a3b8',
-              fontSize:16, cursor: safeIdx === filtered.length - 1 ? 'default' : 'pointer',
-              display:'flex', alignItems:'center', justifyContent:'center', transition:'all 0.18s',
-            }}>›</button>
-          </div>
+          </h2>
         </div>
 
-        {/* Category pills */}
-        <div style={{ display:'flex', gap:6, paddingBottom:14, borderBottom:'1px solid rgba(255,255,255,0.05)', flexWrap:'wrap' }}>
-          {ALL_CATS.map(cat => {
-            const count    = cat.key === 'all' ? CERTS_DATA.length : CERTS_DATA.filter(c => c.category === cat.key).length
-            const isActive = activeCat === cat.key
+        {/* Hairline underline filter bar */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 24,
+          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          padding: '0 8px',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+        }}>
+          {TABS.map(tab => {
+            const count = tab.key === 'all'
+              ? CERTS_DATA.length
+              : CERTS_DATA.filter(c => c.category === tab.key).length
+            const isActive = activeCat === tab.key
             return (
-              <button key={cat.key} onClick={() => selectCat(cat.key)} style={{
-                padding:'5px 13px', fontSize:11, fontWeight:700,
-                background: isActive ? cat.color : 'transparent',
-                border:`1px solid ${isActive ? cat.color : 'rgba(255,255,255,0.08)'}`,
-                borderRadius:20, cursor:'pointer',
-                color: isActive ? '#07080d' : '#4b5563',
-                transition:'all 0.18s ease',
-                display:'flex', alignItems:'center', gap:5,
-              }}>
-                {cat.icon} {cat.label}
-                <span style={{ fontSize:9, opacity: isActive ? 0.65 : 0.5 }}>({count})</span>
+              <button
+                key={tab.key}
+                onClick={() => selectCat(tab.key)}
+                style={{
+                  position: 'relative',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '0 0 10px',
+                  fontSize: 11.5,
+                  fontWeight: isActive ? 600 : 400,
+                  letterSpacing: '0.03em',
+                  color: isActive ? '#f8f6f0' : '#7a7a85',
+                  transition: 'color 0.25s ease',
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: 5,
+                }}
+              >
+                <span>{tab.label}</span>
+                <span style={{
+                  fontSize: 9,
+                  fontFamily: 'monospace',
+                  color: isActive ? '#d4af37' : '#52525c',
+                }}>
+                  {String(count).padStart(2, '0')}
+                </span>
+                {/* Active gold hairline underline */}
+                <span style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: -1,
+                  height: 1.5,
+                  background: isActive ? 'linear-gradient(90deg, transparent, #d4af37, transparent)' : 'transparent',
+                  transition: 'all 0.25s ease',
+                }} />
               </button>
             )
           })}
         </div>
       </div>
 
-      {/* ── FEATURED SHOWCASE ───────────────── */}
-      <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'12px 60px', minHeight:0 }}>
+      {/* ── CENTERPIECE GALLERY STAGE ── */}
+      <div style={{
+        position: 'relative',
+        zIndex: 2,
+        flex: 1,
+        minHeight: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 'clamp(16px, 3vw, 48px)',
+        padding: '18px 0 8px',
+      }}>
+        {/* Previous flanking ghost card */}
+        {prev && (
+          <button
+            onClick={() => go(-1)}
+            aria-label={`View previous: ${prev.title}`}
+            style={{
+              width: 'clamp(120px, 16vw, 220px)',
+              aspectRatio: '16 / 11',
+              padding: 8,
+              background: 'rgba(255,255,255,0.92)',
+              border: '1px solid rgba(255,255,255,0.14)',
+              borderRadius: 4,
+              cursor: 'pointer',
+              opacity: 0.28,
+              transform: 'scale(0.88) perspective(900px) rotateY(14deg)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.65)',
+              transition: 'all 0.35s cubic-bezier(0.22,1,0.36,1)',
+              overflow: 'hidden',
+              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.opacity = '0.58'
+              e.currentTarget.style.transform = 'scale(0.92) perspective(900px) rotateY(8deg)'
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.opacity = '0.28'
+              e.currentTarget.style.transform = 'scale(0.88) perspective(900px) rotateY(14deg)'
+            }}
+          >
+            <img
+              src={prev.img}
+              alt={prev.title}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+            />
+          </button>
+        )}
 
-        {current ? (
-          <>
-            {/* Certificate frame */}
-            <div
-              key={`frame-${activeCat}-${safeIdx}`}
-              onClick={() => current.img && setFullscreen({ img:current.img, title:current.title, org:current.org, year:current.year, cat:current.category })}
+        {/* Active Hero Museum Frame */}
+        {current && (
+          <div
+            key={`hero-${activeCat}-${safeIdx}`}
+            onClick={() => setFullscreen(true)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setFullscreen(true) }}
+            style={{
+              position: 'relative',
+              height: 'min(100%, 340px)',
+              maxWidth: 'min(58vw, 540px)',
+              width: '100%',
+              padding: 12,
+              boxSizing: 'border-box',
+              borderRadius: 6,
+              background: 'linear-gradient(155deg, #ffffff 0%, #f1efe9 100%)',
+              border: '1px solid rgba(212,175,55,0.42)',
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.08), 0 38px 90px rgba(0,0,0,0.82), 0 0 70px rgba(212,175,55,0.1)',
+              cursor: 'zoom-in',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              animation: 'fade-in 0.38s cubic-bezier(0.22,1,0.36,1)',
+              flexShrink: 1,
+            }}
+          >
+            {/* Subtle corner gold registration marks */}
+            <span style={{ position: 'absolute', top: 4, left: 4, width: 10, height: 10, borderTop: '1px solid rgba(212,175,55,0.65)', borderLeft: '1px solid rgba(212,175,55,0.65)', pointerEvents: 'none' }} />
+            <span style={{ position: 'absolute', top: 4, right: 4, width: 10, height: 10, borderTop: '1px solid rgba(212,175,55,0.65)', borderRight: '1px solid rgba(212,175,55,0.65)', pointerEvents: 'none' }} />
+            <span style={{ position: 'absolute', bottom: 4, left: 4, width: 10, height: 10, borderBottom: '1px solid rgba(212,175,55,0.65)', borderLeft: '1px solid rgba(212,175,55,0.65)', pointerEvents: 'none' }} />
+            <span style={{ position: 'absolute', bottom: 4, right: 4, width: 10, height: 10, borderBottom: '1px solid rgba(212,175,55,0.65)', borderRight: '1px solid rgba(212,175,55,0.65)', pointerEvents: 'none' }} />
+
+            <img
+              src={current.img}
+              alt={current.title}
               style={{
-                borderRadius:14, overflow:'hidden',
-                border:'1px solid rgba(255,255,255,0.1)',
-                boxShadow:`0 0 0 1px ${curCat.color}22, 0 28px 72px rgba(0,0,0,0.7)`,
-                cursor: current.img ? 'pointer' : 'default',
-                background:'#ffffff',
-                animation:'fade-in 0.28s ease',
-                maxWidth:520, width:'100%',
+                maxWidth: '100%',
+                maxHeight: '100%',
+                objectFit: 'contain',
+                display: 'block',
+                borderRadius: 2,
+                boxShadow: '0 2px 12px rgba(0,0,0,0.12)',
               }}
-            >
-              {current.img ? (
-                <img
-                  src={current.img} alt={current.title}
-                  style={{ width:'100%', maxHeight:290, objectFit:'contain', display:'block' }}
-                />
-              ) : (
-                <div style={{
-                  height:250, display:'flex', flexDirection:'column',
-                  alignItems:'center', justifyContent:'center',
-                  background:`linear-gradient(135deg, ${curCat.color}14 0%, ${curCat.color}06 100%)`, gap:10,
-                }}>
-                  <span style={{ fontSize:42, opacity:0.25 }}>{curCat.icon}</span>
-                  <p style={{ fontSize:11, color:curCat.color, opacity:0.4, fontWeight:700, margin:0 }}>No preview</p>
-                </div>
-              )}
-            </div>
-
-            {/* Info block */}
-            <div
-              key={`info-${activeCat}-${safeIdx}`}
-              style={{ marginTop:18, textAlign:'center', maxWidth:480, animation:'fade-up 0.32s ease' }}
-            >
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8, marginBottom:8 }}>
-                <span style={{
-                  fontSize:9, fontWeight:800, letterSpacing:'0.14em', textTransform:'uppercase',
-                  color:curCat.color, padding:'3px 10px',
-                  border:`1px solid ${curCat.color}33`,
-                  borderRadius:20, background:`${curCat.color}14`,
-                }}>{curCat.icon} {curCat.label}</span>
-                <span style={{ width:3, height:3, borderRadius:'50%', background:'#1e293b', display:'inline-block' }} />
-                <span style={{ fontSize:11, color:'#374151', fontWeight:700 }}>{current.year}</span>
-              </div>
-              <h3 style={{ fontSize:16, fontWeight:900, color:'#f1f5f9', margin:'0 0 5px', lineHeight:1.3, letterSpacing:'-0.01em' }}>
-                {current.title}
-              </h3>
-              <p style={{ fontSize:12, color:'#4b5563', margin:0, fontWeight:600 }}>{current.org}</p>
-            </div>
-
-            {/* Dot indicators */}
-            <div style={{ display:'flex', alignItems:'center', gap:5, marginTop:14 }}>
-              {filtered.slice(0, 15).map((_, i) => (
-                <button key={i} onClick={() => setActiveIdx(i)} style={{
-                  width: i === safeIdx ? 22 : 5, height:5, borderRadius:3,
-                  border:'none', cursor:'pointer', padding:0,
-                  background: i === safeIdx ? curCat.color : 'rgba(255,255,255,0.1)',
-                  transition:'all 0.24s ease',
-                }} />
-              ))}
-              {filtered.length > 15 && (
-                <span style={{ fontSize:10, color:'#1e293b', fontWeight:700, marginLeft:2 }}>+{filtered.length - 15}</span>
-              )}
-            </div>
-          </>
-        ) : (
-          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:12 }}>
-            <span style={{ fontSize:28, opacity:0.12 }}>◈</span>
-            <p style={{ fontSize:13, color:'#1f2937', fontWeight:700, margin:0 }}>No credentials here</p>
+            />
           </div>
+        )}
+
+        {/* Next flanking ghost card */}
+        {next && (
+          <button
+            onClick={() => go(1)}
+            aria-label={`View next: ${next.title}`}
+            style={{
+              width: 'clamp(120px, 16vw, 220px)',
+              aspectRatio: '16 / 11',
+              padding: 8,
+              background: 'rgba(255,255,255,0.92)',
+              border: '1px solid rgba(255,255,255,0.14)',
+              borderRadius: 4,
+              cursor: 'pointer',
+              opacity: 0.28,
+              transform: 'scale(0.88) perspective(900px) rotateY(-14deg)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.65)',
+              transition: 'all 0.35s cubic-bezier(0.22,1,0.36,1)',
+              overflow: 'hidden',
+              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.opacity = '0.58'
+              e.currentTarget.style.transform = 'scale(0.92) perspective(900px) rotateY(-8deg)'
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.opacity = '0.28'
+              e.currentTarget.style.transform = 'scale(0.88) perspective(900px) rotateY(-14deg)'
+            }}
+          >
+            <img
+              src={next.img}
+              alt={next.title}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 2 }}
+            />
+          </button>
         )}
       </div>
 
-      {/* ── FILMSTRIP ───────────────────────── */}
-      <div style={{ flexShrink:0, borderTop:'1px solid rgba(255,255,255,0.05)', padding:'10px 40px 14px', background:'rgba(0,0,0,0.22)' }}>
-        <div
-          ref={stripRef}
-          style={{ display:'flex', gap:7, overflowX:'auto', paddingBottom:2, scrollbarWidth:'none' }}
-        >
-          {filtered.map((cert, i) => {
-            const cat      = catMeta(cert.category)
-            const isActive = i === safeIdx
-            return (
-              <div
-                key={i}
-                onClick={() => setActiveIdx(i)}
-                title={cert.title}
-                style={{
-                  flexShrink:0, width:58, height:40,
-                  borderRadius:7,
-                  border:`2px solid ${isActive ? cat.color : 'rgba(255,255,255,0.06)'}`,
-                  cursor:'pointer', overflow:'hidden',
-                  opacity: isActive ? 1 : 0.38,
-                  transform: isActive ? 'scale(1.1)' : 'scale(1)',
-                  transition:'all 0.22s ease',
-                  background:'#ffffff',
-                }}
-              >
-                {cert.img ? (
-                  <img src={cert.img} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
-                ) : (
-                  <div style={{ width:'100%', height:'100%', background:`${cat.color}18`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:14 }}>{cat.icon}</div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      {/* ── EDITORIAL CAPTION & SCRUB RAIL ── */}
+      {current && (
+        <div style={{
+          position: 'relative',
+          zIndex: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 14,
+          flexShrink: 0,
+        }}>
+          {/* Caption */}
+          <div
+            key={`cap-${activeCat}-${safeIdx}`}
+            style={{ textAlign: 'center', maxWidth: 600, animation: 'fade-in 0.35s ease' }}
+          >
+            <p style={{
+              fontSize: 9.5,
+              fontFamily: 'monospace',
+              letterSpacing: '0.24em',
+              textTransform: 'uppercase',
+              color: '#c9a84c',
+              margin: '0 0 6px',
+            }}>
+              {catLabel(current.category)} &nbsp;&middot;&nbsp; {current.year}
+            </p>
+            <h3 style={{
+              fontSize: 'clamp(17px, 2vw, 22px)',
+              fontWeight: 600,
+              color: '#f8f6f0',
+              margin: '0 0 4px',
+              letterSpacing: '-0.015em',
+              lineHeight: 1.25,
+            }}>
+              {current.title}
+            </h3>
+            <p style={{
+              fontSize: 12.5,
+              color: '#9a9aa6',
+              margin: 0,
+              fontWeight: 400,
+              letterSpacing: '0.01em',
+            }}>
+              {current.org}
+            </p>
+          </div>
 
-      {/* ── FULLSCREEN ──────────────────────── */}
-      {fullscreen && (
+          {/* Controls row: Prev · Progress Rail · Counter · Next · Expand */}
+          <div style={{
+            width: '100%',
+            maxWidth: 660,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 16,
+          }}>
+            <button
+              onClick={() => go(-1)}
+              aria-label="Previous credential"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,0.14)',
+                background: 'rgba(255,255,255,0.03)',
+                color: '#e6e4de',
+                fontSize: 16,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.borderColor = '#d4af37'
+                e.currentTarget.style.color = '#f5e2a3'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)'
+                e.currentTarget.style.color = '#e6e4de'
+              }}
+            >
+              ‹
+            </button>
+
+            {/* Hairline progress rail */}
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{
+                position: 'relative',
+                flex: 1,
+                height: 1,
+                background: 'rgba(255,255,255,0.12)',
+              }}>
+                <div style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: -0.5,
+                  height: 2,
+                  width: `${Math.max(4, progressPct)}%`,
+                  background: 'linear-gradient(90deg, #b58d22, #f5e2a3)',
+                  transition: 'width 0.35s cubic-bezier(0.22,1,0.36,1)',
+                }} />
+              </div>
+              <span style={{
+                fontSize: 11,
+                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontStyle: 'italic',
+                color: '#b8b6ae',
+                letterSpacing: '0.06em',
+                whiteSpace: 'nowrap',
+              }}>
+                {String(safeIdx + 1).padStart(2, '0')} &mdash; {String(total).padStart(2, '0')}
+              </span>
+            </div>
+
+            <button
+              onClick={() => go(1)}
+              aria-label="Next credential"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,0.14)',
+                background: 'rgba(255,255,255,0.03)',
+                color: '#e6e4de',
+                fontSize: 16,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.borderColor = '#d4af37'
+                e.currentTarget.style.color = '#f5e2a3'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)'
+                e.currentTarget.style.color = '#e6e4de'
+              }}
+            >
+              ›
+            </button>
+
+            <button
+              onClick={() => setFullscreen(true)}
+              style={{
+                padding: '7px 14px',
+                borderRadius: 999,
+                border: '1px solid rgba(212,175,55,0.42)',
+                background: 'rgba(212,175,55,0.08)',
+                color: '#f5e2a3',
+                fontSize: 10,
+                fontFamily: 'monospace',
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                flexShrink: 0,
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.background = 'rgba(212,175,55,0.18)'
+                e.currentTarget.style.borderColor = '#d4af37'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.background = 'rgba(212,175,55,0.08)'
+                e.currentTarget.style.borderColor = 'rgba(212,175,55,0.42)'
+              }}
+            >
+              <Eye size={12} /> View
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── FULLSCREEN LIGHTBOX ── */}
+      {fullscreen && current && (
         <div
-          style={{ position:'fixed', inset:0, zIndex:100, display:'flex', alignItems:'center', justifyContent:'center', background:'rgba(2,3,8,0.96)', backdropFilter:'blur(24px)' }}
-          onClick={() => setFullscreen(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 120,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(4,4,6,0.96)',
+            backdropFilter: 'blur(24px)',
+            padding: 28,
+          }}
+          onClick={() => setFullscreen(false)}
         >
-          <button onClick={() => setFullscreen(null)} style={{
-            position:'absolute', top:22, right:26, width:40, height:40, borderRadius:'50%',
-            background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.12)',
-            color:'#94a3b8', fontSize:16, cursor:'pointer',
-            display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700,
-          }}>✕</button>
+          <button
+            onClick={() => setFullscreen(false)}
+            aria-label="Close preview"
+            style={{
+              position: 'absolute',
+              top: 22,
+              right: 26,
+              width: 40,
+              height: 40,
+              borderRadius: '50%',
+              border: '1px solid rgba(255,255,255,0.16)',
+              background: 'rgba(255,255,255,0.04)',
+              color: '#f8f6f0',
+              fontSize: 16,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            ✕
+          </button>
+
+          <button
+            onClick={e => { e.stopPropagation(); go(-1) }}
+            aria-label="Previous"
+            style={{
+              position: 'absolute',
+              left: 26,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              width: 42,
+              height: 42,
+              borderRadius: '50%',
+              border: '1px solid rgba(255,255,255,0.16)',
+              background: 'rgba(255,255,255,0.04)',
+              color: '#f8f6f0',
+              fontSize: 22,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            ‹
+          </button>
+
+          <button
+            onClick={e => { e.stopPropagation(); go(1) }}
+            aria-label="Next"
+            style={{
+              position: 'absolute',
+              right: 26,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              width: 42,
+              height: 42,
+              borderRadius: '50%',
+              border: '1px solid rgba(255,255,255,0.16)',
+              background: 'rgba(255,255,255,0.04)',
+              color: '#f8f6f0',
+              fontSize: 22,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            ›
+          </button>
 
           <div
             onClick={e => e.stopPropagation()}
             style={{
-              borderRadius:16, overflow:'hidden',
-              boxShadow:'0 48px 120px rgba(0,0,0,0.85)',
-              border:`1px solid ${catMeta(fullscreen.cat).color}30`,
-              maxWidth:'88vw', maxHeight:'88vh',
-              display:'flex', flexDirection:'column',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 16,
+              maxWidth: '86vw',
+              maxHeight: '90vh',
             }}
           >
-            <img
-              src={fullscreen.img} alt={fullscreen.title}
-              style={{ display:'block', maxWidth:'88vw', maxHeight:'78vh', objectFit:'contain', background:'#ffffff' }}
-            />
-            <div style={{ padding:'14px 20px', background:'#0c0e16', borderTop:`2px solid ${catMeta(fullscreen.cat).color}`, display:'flex', alignItems:'center', gap:12 }}>
-              <span style={{ fontSize:13 }}>{catMeta(fullscreen.cat).icon}</span>
-              <div style={{ flex:1 }}>
-                <p style={{ fontSize:14, fontWeight:800, color:'#f1f5f9', margin:'0 0 2px' }}>{fullscreen.title}</p>
-                <p style={{ fontSize:11, color:'#4b5563', margin:0, fontWeight:600 }}>{fullscreen.org} · {fullscreen.year}</p>
-              </div>
-              <span style={{
-                fontSize:10, fontWeight:800, color:catMeta(fullscreen.cat).color,
-                textTransform:'uppercase', letterSpacing:'0.1em', padding:'4px 10px',
-                borderRadius:20, background:`${catMeta(fullscreen.cat).color}15`,
-                border:`1px solid ${catMeta(fullscreen.cat).color}30`,
-              }}>{catMeta(fullscreen.cat).label}</span>
+            <div style={{
+              padding: 14,
+              borderRadius: 6,
+              background: 'linear-gradient(155deg, #ffffff 0%, #f1efe9 100%)',
+              border: '1px solid rgba(212,175,55,0.45)',
+              boxShadow: '0 40px 120px rgba(0,0,0,0.85)',
+            }}>
+              <img
+                src={current.img}
+                alt={current.title}
+                style={{
+                  display: 'block',
+                  maxWidth: '80vw',
+                  maxHeight: '72vh',
+                  objectFit: 'contain',
+                  borderRadius: 2,
+                }}
+              />
+            </div>
+
+            <div style={{ textAlign: 'center' }}>
+              <p style={{
+                fontSize: 9.5,
+                fontFamily: 'monospace',
+                letterSpacing: '0.26em',
+                textTransform: 'uppercase',
+                color: '#c9a84c',
+                margin: '0 0 4px',
+              }}>
+                {catLabel(current.category)} &nbsp;&middot;&nbsp; {current.year} &nbsp;&middot;&nbsp; {String(safeIdx + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              </p>
+              <p style={{ fontSize: 16, fontWeight: 600, color: '#f8f6f0', margin: '0 0 2px' }}>
+                {current.title}
+              </p>
+              <p style={{ fontSize: 12, color: '#9a9aa6', margin: 0 }}>
+                {current.org}
+              </p>
             </div>
           </div>
         </div>

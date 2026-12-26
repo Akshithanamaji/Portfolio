@@ -249,6 +249,7 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
   const [closing,   setClosing]  = useState(false)
   const [hovered,   setHovered]  = useState<number | null>(null)
   const [clickedPetal, setClickedPetal] = useState<typeof PETALS[number] | null>(null)
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null)
   const [scale,     setScale]    = useState(1)
   const [isWide,    setIsWide]   = useState(false)
   const [featured,  setFeatured] = useState(0)
@@ -271,13 +272,25 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
   }, [])
 
   useEffect(() => {
-    const check = () => setIsWide(window.innerWidth >= 900)
+    const check = () => {
+      // Side panel: desktop always, plus short landscape phones (flower shifts left,
+      // panel docks to the right). Portrait phones/tablets use the bottom sheet.
+      setIsWide(window.innerWidth > 1023 || (window.innerWidth > window.innerHeight && window.innerHeight <= 560))
+      if (window.innerWidth > 1023) setSelectedIdx(null)
+    }
     check()
     window.addEventListener('resize', check)
     return () => window.removeEventListener('resize', check)
   }, [])
 
   useEffect(() => { const t = setTimeout(() => setBloomed(true), 300); return () => clearTimeout(t) }, [])
+
+  useEffect(() => {
+    if (selectedIdx === null) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedIdx(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selectedIdx])
 
   /* RAF loop — tracks live rotation angle for label positioning */
   useEffect(() => {
@@ -301,13 +314,31 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
     return () => cancelAnimationFrame(raf)
   }, [bloomed, closing, SPIN_S])
 
-  const handlePetalClick = (petal: typeof PETALS[number]) => {
+  const startNavigation = (petal: typeof PETALS[number]) => {
+    if (closing) return
+    setSelectedIdx(null)
+    setHovered(null)
     setClickedPetal(petal)
     setTimeout(() => {
       setClickedPetal(null)
       setClosing(true)
       setTimeout(() => onSelect(petal.idx), 500)
     }, 750)
+  }
+
+  const handlePetalClick = (petal: typeof PETALS[number]) => {
+    // On phones/tablets the first tap previews the section card in a bottom sheet;
+    // the Explore CTA (or a second tap on the same petal) opens the section.
+    if (window.innerWidth <= 1023 && !closing) {
+      if (selectedIdx === petal.idx) {
+        startNavigation(petal)
+      } else {
+        setHovered(null)
+        setSelectedIdx(petal.idx)
+      }
+      return
+    }
+    startNavigation(petal)
   }
 
   /* Petal & layout geometry */
@@ -486,11 +517,12 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
       </div>
 
       {/* ══ RIGHT GLASSMORPHIC PANEL ══ */}
-      {bloomed && !closing && (hovered !== null || clickedPetal !== null) && (() => {
-        const p = clickedPetal ?? PETALS[hovered!]
+      {bloomed && !closing && (hovered !== null || clickedPetal !== null || selectedIdx !== null) && (() => {
+        const p = clickedPetal ?? PETALS[selectedIdx ?? hovered!]
+        const isTouchPreview = selectedIdx !== null && !clickedPetal
         return (
           <div
-            key={`panel-right-${hovered}`}
+            key={`panel-right-${p.idx}`}
             className="flower-panel"
             style={{
               position: 'fixed',
@@ -526,6 +558,31 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
                     letterSpacing: '0.28em', opacity: 0.8,
                   }}>{p.num}</span>
                   <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${p.color}40, transparent)` }} />
+                  {isTouchPreview && (
+                    <button
+                      type="button"
+                      className="flower-panel-close"
+                      aria-label="Close section preview"
+                      onClick={() => setSelectedIdx(null)}
+                      style={{
+                        display: 'none',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 26,
+                        height: 26,
+                        borderRadius: '50%',
+                        border: '1px solid rgba(255,255,255,0.16)',
+                        background: 'rgba(255,255,255,0.06)',
+                        color: '#e2e8f0',
+                        fontSize: 14,
+                        lineHeight: 1,
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
                 </div>
 
                 {/* Section title */}
@@ -566,8 +623,17 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
                   ))}
                 </div>
 
+                {/* Touch hint (mobile/tablet bottom sheet only) */}
+                <div
+                  className="flower-panel-tap-hint"
+                  style={{ display: 'none', marginBottom: 12, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#94a3b8', fontFamily: 'monospace' }}
+                >
+                  Tap Explore to open this section
+                </div>
+
                 {/* CTA button — full width */}
                 <button
+                  className="flower-panel-cta"
                   onClick={() => handlePetalClick(p)}
                   style={{
                     width: '100%',
@@ -647,7 +713,7 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
       </div>
 
       {/* Hint */}
-      <div style={{
+      <div className="flower-hint" style={{
         position: 'fixed', bottom: 22, left: CX, transform: 'translateX(-50%)',
         color: '#475569', fontSize: 11, fontFamily: 'monospace',
         letterSpacing: '0.15em', textTransform: 'uppercase',
@@ -655,7 +721,8 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
         transition: 'opacity 0.5s ease 1.5s',
         whiteSpace: 'nowrap',
       }}>
-        click a petal to explore
+        <span className="flower-hint-desktop">click a petal to explore</span>
+        <span className="flower-hint-mobile" style={{ display: 'none' }}>tap a petal to explore</span>
       </div>
 
       {/* ══ CLICK FULLSCREEN OVERLAY — big section name flashes on click ══ */}

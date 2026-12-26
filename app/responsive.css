@@ -57,6 +57,49 @@
     bottom: 0 !important;
   }
 
+  /* Petal selection panel becomes a bottom sheet on phones & tablets.
+     It appears on tap so the section preview is visible before navigating. */
+  .flower-panel {
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 14px !important;
+    width: min(420px, calc(100vw - 24px)) !important;
+    max-height: 58dvh;
+    overflow-y: auto;
+    transform: translateX(-50%) !important;
+    animation-name: fade-in !important;
+    animation-duration: 0.24s !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .flower-panel-close {
+    display: flex !important;
+  }
+
+  .flower-panel-tap-hint {
+    display: block !important;
+  }
+
+  .flower-panel-cta {
+    min-height: 44px;
+    font-size: 12px !important;
+  }
+
+  .flower-hint {
+    bottom: 10px !important;
+    font-size: 9.5px !important;
+  }
+
+  .flower-hint-desktop {
+    display: none !important;
+  }
+
+  .flower-hint-mobile {
+    display: inline !important;
+  }
+
   /* ── ABOUT (01) ── */
   .about-section {
     min-height: calc(100dvh - 56px - 60px);
@@ -251,18 +294,7 @@
   }
 
   /* ── FLOWER LANDING ── */
-  .flower-panel {
-    left: 12px !important;
-    right: 12px !important;
-    top: auto !important;
-    bottom: 16px !important;
-    width: auto !important;
-    max-height: 58dvh;
-    overflow-y: auto;
-    transform: none !important;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
+  /* RIGHT GLASSMORPHIC PANEL is handled by the shared bottom-sheet rules above */
 
   /* ── ABOUT (01) ── */
   .about-section {
@@ -507,19 +539,16 @@
   }
 }
 
-/* Short landscape phones: keep the flower info panel as a compact bottom sheet */
-@media (max-width: 1023px) and (max-height: 520px) {
+/* Short landscape phones: dock the flower info panel to the right so it never hides the flower */
+@media (max-width: 1023px) and (max-height: 560px) and (orientation: landscape) {
   .flower-panel {
-    left: 12px !important;
+    left: auto !important;
     right: 12px !important;
-    top: auto !important;
+    top: 64px !important;
     bottom: 10px !important;
-    width: auto !important;
-    max-height: 76dvh;
-    overflow-y: auto;
+    width: min(310px, 44vw) !important;
+    max-height: none;
     transform: none !important;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
   }
 }
 

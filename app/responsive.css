@@ -57,29 +57,26 @@
     bottom: 0 !important;
   }
 
-  /* Petal selection panel becomes a bottom sheet on phones & tablets.
-     It appears on tap so the section preview is visible before navigating. */
+  /* Petal preview panel: the same right-side glass card as the laptop hover panel.
+     On portrait phones/tablets the flower shifts left and scales to make room. */
   .flower-panel {
-    left: 50% !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: 14px !important;
-    width: min(420px, calc(100vw - 24px)) !important;
-    max-height: 58dvh;
+    left: auto !important;
+    right: 16px !important;
+    top: 50% !important;
+    bottom: auto !important;
+    width: min(300px, 42vw) !important;
+    max-height: calc(100dvh - 124px);
     overflow-y: auto;
-    transform: translateX(-50%) !important;
-    animation-name: fade-in !important;
-    animation-duration: 0.24s !important;
+    transform: translateY(-50%) !important;
+    animation-name: slide-in-right !important;
+    animation-duration: 0.3s !important;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    z-index: 80 !important;
   }
 
   .flower-panel-close {
     display: flex !important;
-  }
-
-  .flower-panel-tap-hint {
-    display: block !important;
   }
 
   .flower-panel-cta {
@@ -98,6 +95,12 @@
 
   .flower-hint-mobile {
     display: inline !important;
+  }
+
+  .flower-panel-cta {
+    font-size: 11px !important;
+    letter-spacing: 0.05em !important;
+    white-space: nowrap;
   }
 
   /* ── ABOUT (01) ── */
@@ -294,7 +297,16 @@
   }
 
   /* ── FLOWER LANDING ── */
-  /* RIGHT GLASSMORPHIC PANEL is handled by the shared bottom-sheet rules above */
+  /* RIGHT GLASSMORPHIC PANEL: same side card as laptop, sized for phone widths */
+  .flower-panel {
+    right: 10px !important;
+    width: min(234px, 55vw) !important;
+    max-height: calc(100dvh - 100px);
+  }
+
+  .flower-panel-title {
+    font-size: clamp(20px, 6.2vw, 28px) !important;
+  }
 
   /* ── ABOUT (01) ── */
   .about-section {

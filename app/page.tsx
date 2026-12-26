@@ -250,21 +250,20 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
   const [hovered,   setHovered]  = useState<number | null>(null)
   const [clickedPetal, setClickedPetal] = useState<typeof PETALS[number] | null>(null)
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null)
-  const [scale,     setScale]    = useState(1)
+  const [baseScale,  setBaseScale] = useState(1)
   const [isWide,    setIsWide]   = useState(false)
   const [featured,  setFeatured] = useState(0)
   const [rotAngle,  setRotAngle] = useState(0)
   const rotStart = useRef(0)
 
   const SPIN_S = 50  // seconds per full rotation
-  const CX = isWide ? '35%' : '50%'
 
   useEffect(() => {
     const calc = () => {
       const s = Math.min(window.innerWidth * 1.415, (window.innerHeight - 80) * 1.365) / 820
       // Small or short screens need a lower floor so the whole flower fits on-canvas.
       const minScale = window.innerWidth <= 640 || window.innerHeight <= 560 ? 0.42 : 0.8
-      setScale(Math.min(2.22, Math.max(minScale, s)))
+      setBaseScale(Math.min(2.22, Math.max(minScale, s)))
     }
     calc()
     window.addEventListener('resize', calc)
@@ -273,9 +272,12 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
 
   useEffect(() => {
     const check = () => {
-      // Side panel: desktop always, plus short landscape phones (flower shifts left,
-      // panel docks to the right). Portrait phones/tablets use the bottom sheet.
-      setIsWide(window.innerWidth > 1023 || (window.innerWidth > window.innerHeight && window.innerHeight <= 560))
+      // Side panel: desktop always, landscape tablets, and short landscape phones.
+      // Portrait phones/tablets get the same side panel on tap, with the flower making room.
+      setIsWide(
+        window.innerWidth > 1023 ||
+        (window.innerWidth > window.innerHeight && (window.innerWidth >= 900 || window.innerHeight <= 560))
+      )
       if (window.innerWidth > 1023) setSelectedIdx(null)
     }
     check()
@@ -341,7 +343,24 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
     startNavigation(petal)
   }
 
-  /* Petal & layout geometry */
+  /* Petal & layout geometry
+     While a section preview is open on a phone/tablet, the flower shifts left and
+     scales just enough to leave room for the right-side glass panel (same as laptop). */
+  const vw = typeof window === 'undefined' ? 1280 : window.innerWidth
+  const sidePreview = selectedIdx !== null && !isWide
+  const previewPanelW = vw <= 767 ? Math.min(234, vw * 0.55) : Math.min(300, vw * 0.42)
+  const previewPanelGap = vw <= 767 ? 10 : 16
+  const cxRatio = isWide ? 0.35 : sidePreview ? 0.29 : 0.5
+  const CX = `${cxRatio * 100}%`
+  const cxPx = vw * cxRatio
+  const scale = sidePreview
+    ? Math.min(
+        baseScale,
+        Math.max(0.24, cxPx / 260),
+        Math.max(0.24, (vw - previewPanelGap - previewPanelW - 8 - cxPx) / 85)
+      )
+    : baseScale
+
   const PW = 120, PH = 260
   const CENTER_R = 85
   const STAMEN_R = CENTER_R + 24
@@ -397,7 +416,7 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
           const angleRad = angleDeg * Math.PI / 180
           const lx = Math.sin(angleRad) * LABEL_R * scale
           const ly = -Math.cos(angleRad) * LABEL_R * scale
-          const isHov    = hovered === i
+          const isHov    = hovered === i || selectedIdx === i
           const isFeat   = featured === i
           const petalScaleY = bloomed && !closing
             ? (isHov ? 1.42 : isFeat ? 1.10 : 1)
@@ -586,7 +605,9 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
                 </div>
 
                 {/* Section title */}
-                <div style={{
+                <div
+                  className="flower-panel-title"
+                  style={{
                   fontSize: 28, fontWeight: 900, color: '#ffffff',
                   lineHeight: 1.0, letterSpacing: '-0.01em',
                   textShadow: `0 0 30px ${p.color}80, 0 0 60px ${p.color}35`,
@@ -621,14 +642,6 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
                       <span style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.55 }}>{b}</span>
                     </div>
                   ))}
-                </div>
-
-                {/* Touch hint (mobile/tablet bottom sheet only) */}
-                <div
-                  className="flower-panel-tap-hint"
-                  style={{ display: 'none', marginBottom: 12, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#94a3b8', fontFamily: 'monospace' }}
-                >
-                  Tap Explore to open this section
                 </div>
 
                 {/* CTA button — full width */}

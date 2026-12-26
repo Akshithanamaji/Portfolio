@@ -6,9 +6,10 @@ const NAVY = '#0f2c59'
 
 export default function ResumePage() {
   return (
-    <div style={{ background: '#fff', minHeight: '100vh', padding: '0', margin: '0' }}>
+    <div className="resume-page" style={{ background: '#fff', minHeight: '100vh', padding: '0', margin: '0' }}>
       {/* Print-friendly resume container */}
       <div
+        className="resume-container"
         style={{
           maxWidth: '816px',
           margin: '0 auto',
@@ -20,8 +21,9 @@ export default function ResumePage() {
         }}
       >
         {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '18px' }}>
+        <div className="resume-header" style={{ textAlign: 'center', marginBottom: '18px' }}>
           <h1
+            className="resume-name"
             style={{
               fontSize: '28px',
               fontWeight: 700,
@@ -159,7 +161,7 @@ export default function ResumePage() {
         <Section title="EDUCATION" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
+            <div className="resume-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
               <p style={{ fontWeight: 700, margin: 0, color: '#111' }}>
                 B.Tech in Computer Science Engineering (AI/ML) — KG Reddy College of Engineering and Technology
               </p>
@@ -170,14 +172,14 @@ export default function ResumePage() {
             <p style={{ margin: '1px 0 0 12px', color: '#222' }}>CGPA: 7.98/10</p>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
+          <div className="resume-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
             <p style={{ fontWeight: 700, margin: 0, color: '#111' }}>
               Intermediate (MPC) — Sri Sai Co-op Junior College
             </p>
             <span style={{ fontStyle: 'italic', color: '#444', whiteSpace: 'nowrap', fontSize: '12px' }}>96%</span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
+          <div className="resume-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
             <p style={{ fontWeight: 700, margin: 0, color: '#111' }}>
               SSC — Little Star High School
             </p>
@@ -236,10 +238,10 @@ function EntryItem({
   children: ReactNode
 }) {
   return (
-    <div style={{ marginBottom: '9px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
+      <div className="resume-entry" style={{ marginBottom: '9px' }}>
+        <div className="resume-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
         <p style={{ fontWeight: 700, margin: 0, fontSize: '12.5px', color: '#111' }}>{title}</p>
-        <span style={{ fontStyle: 'italic', fontSize: '12px', color: '#444', whiteSpace: 'nowrap' }}>{date}</span>
+        <span className="resume-date" style={{ fontStyle: 'italic', fontSize: '12px', color: '#444', whiteSpace: 'nowrap' }}>{date}</span>
       </div>
       <ul style={{ margin: '3px 0 0 0', paddingLeft: '20px', color: '#222' }}>{children}</ul>
     </div>

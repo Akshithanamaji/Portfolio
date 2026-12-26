@@ -261,7 +261,9 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
   useEffect(() => {
     const calc = () => {
       const s = Math.min(window.innerWidth * 1.415, (window.innerHeight - 80) * 1.365) / 820
-      setScale(Math.min(2.22, Math.max(0.8, s)))
+      // Small or short screens need a lower floor so the whole flower fits on-canvas.
+      const minScale = window.innerWidth <= 640 || window.innerHeight <= 560 ? 0.42 : 0.8
+      setScale(Math.min(2.22, Math.max(minScale, s)))
     }
     calc()
     window.addEventListener('resize', calc)
@@ -315,7 +317,7 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
   const LABEL_R  = PH + 48
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 flex items-center overflow-hidden" style={{ top: 56 }}>
+    <div className="flower-root fixed inset-x-0 bottom-0 z-10 flex items-center overflow-hidden" style={{ top: 56 }}>
 
       {/* Decorative outer rings */}
       <div className="absolute" style={{
@@ -489,6 +491,7 @@ function FlowerLanding({ onSelect, role }: { onSelect: (idx: number) => void; ro
         return (
           <div
             key={`panel-right-${hovered}`}
+            className="flower-panel"
             style={{
               position: 'fixed',
               right: isWide ? 24 : 16,
@@ -764,25 +767,30 @@ function ExperienceSection() {
   /* Sequential one-by-one: slide in → expand → arrow → next card */
   useEffect(() => {
     if (!revealed) return
-    const STEP = 1400  // ms between each card starting
+    // Tablets & phones get a tighter cadence so all seven cards finish revealing quickly.
+    const compact = window.innerWidth <= 1023
+    const STEP = compact ? 380 : 1400  // ms between each card starting
+    const slideAt = compact ? 40 : 100
+    const openAt  = compact ? 240 : 800
+    const arrowAt = compact ? 350 : 1200
     const timers: ReturnType<typeof setTimeout>[] = []
     exps.forEach((_, i) => {
-      timers.push(setTimeout(() => setCardVis(p   => { const n=[...p]; n[i]=true; return n }),  100 + i * STEP))
-      timers.push(setTimeout(() => setOpenCards(p => { const n=[...p]; n[i]=true; return n }),  800 + i * STEP))
-      timers.push(setTimeout(() => setArrowVis(p  => { const n=[...p]; n[i]=true; return n }), 1200 + i * STEP))
+      timers.push(setTimeout(() => setCardVis(p   => { const n=[...p]; n[i]=true; return n }),  slideAt + i * STEP))
+      timers.push(setTimeout(() => setOpenCards(p => { const n=[...p]; n[i]=true; return n }),  openAt  + i * STEP))
+      timers.push(setTimeout(() => setArrowVis(p  => { const n=[...p]; n[i]=true; return n }),  arrowAt + i * STEP))
     })
     return () => timers.forEach(clearTimeout)
   }, [revealed])
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '20px 32px 10px' }}>
+    <div className="exp-section section-root" style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '20px 32px 10px' }}>
 
       <div style={{ position: 'absolute', top: -60, left: -60, width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle,rgba(129,140,248,0.07) 0%,transparent 70%)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', bottom: -60, right: -60, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle,rgba(232,121,249,0.06) 0%,transparent 70%)', pointerEvents: 'none' }} />
 
       {/* Header */}
       <div style={{ opacity: revealed ? 1 : 0, transform: revealed ? 'translateY(0)' : 'translateY(-16px)', transition: 'all 0.6s ease', marginBottom: 14, flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5, flexWrap: 'wrap', rowGap: 4 }}>
           <span style={{ fontSize: 10, color: '#60a5fa', letterSpacing: '0.3em', textTransform: 'uppercase', fontFamily: 'monospace' }}>04 / Experience</span>
           <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg,rgba(129,140,248,0.4),transparent)' }} />
           <span style={{ fontSize: 9, color: '#475569', fontFamily: 'monospace' }}>{exps.filter(e=>e.active).length} Active · {exps.length} Roles</span>
@@ -793,7 +801,7 @@ function ExperienceSection() {
       </div>
 
       {/* ── ZIGZAG TREE ── */}
-      <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
+      <div className="exp-scroll" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {exps.map((e, i) => {
             const isLeft  = i % 2 === 0
@@ -806,8 +814,9 @@ function ExperienceSection() {
             return (
               <div key={i}>
                 {/* ── Card row (inlined to keep DOM stable for CSS transitions) ── */}
-                <div style={{ display: 'flex', justifyContent: isLeft ? 'flex-start' : 'flex-end' }}>
+                <div className="exp-row" style={{ display: 'flex', justifyContent: isLeft ? 'flex-start' : 'flex-end' }}>
                   <div
+                    className="exp-card"
                     style={{
                       width: '46%', borderRadius: 16, overflow: 'hidden',
                       background: isOpen
@@ -909,7 +918,7 @@ function ExperienceSection() {
           })}
 
           {/* Stats row at bottom */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8, opacity: revealed ? 1 : 0, transition: 'opacity 0.6s ease 1.6s' }}>
+          <div className="exp-stats" style={{ display: 'flex', justifyContent: 'center', marginTop: 8, opacity: revealed ? 1 : 0, transition: 'opacity 0.6s ease 1.6s' }}>
             <div style={{ display: 'flex', gap: 24, padding: '10px 28px', borderRadius: 14, background: 'rgba(3,4,10,0.9)', border: '1px solid rgba(255,255,255,0.07)' }}>
               {[{ v:'5+', l:'Internships' },{ v:'2', l:'Active Now' },{ v:'30+', l:'Months Exp.' }].map(({ v, l }) => (
                 <div key={l} style={{ textAlign: 'center' }}>
@@ -977,7 +986,7 @@ function EducationSection() {
   ]
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', padding: '24px 40px 16px' }}>
+    <div className="edu-section section-root" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', padding: '24px 40px 16px' }}>
 
       <div style={{ position: 'absolute', top: -80, right: -80, width: 280, height: 280, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,158,11,0.07) 0%, transparent 70%)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', bottom: -60, left: -60, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251,191,36,0.05) 0%, transparent 70%)', pointerEvents: 'none' }} />
@@ -996,10 +1005,10 @@ function EducationSection() {
       </div>
 
       {/* Two-column layout */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 20, height: 'calc(100% - 90px)' }}>
+      <div className="edu-grid" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 20, height: 'calc(100% - 90px)' }}>
 
         {/* LEFT — B.Tech holographic card */}
-        <div style={{
+        <div className="edu-main-card" style={{
           position: 'relative', borderRadius: 22,
           background: 'radial-gradient(ellipse at 70% 20%, rgba(245,158,11,0.15) 0%, rgba(5,5,5,0.97) 65%)',
           border: '1.5px solid rgba(245,158,11,0.28)',
@@ -1035,7 +1044,7 @@ function EducationSection() {
             <p style={{ fontSize: 10, color: '#475569', fontFamily: 'monospace', marginBottom: 20 }}>Hyderabad, Telangana · 2023 – 2027</p>
 
             {/* CGPA — big animated number */}
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginBottom: 20, padding: '14px 18px', borderRadius: 14, background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.16)' }}>
+            <div className="edu-cgpa" style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginBottom: 20, padding: '14px 18px', borderRadius: 14, background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.16)' }}>
               <div>
                 <div style={{ fontSize: 9, color: '#64748b', fontFamily: 'monospace', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>Current CGPA</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
@@ -1045,7 +1054,7 @@ function EducationSection() {
                   <span style={{ fontSize: 16, color: '#78350f', fontWeight: 700 }}>/10</span>
                 </div>
               </div>
-              <div style={{ flex: 1, paddingBottom: 4 }}>
+              <div className="edu-cgpa-bar" style={{ flex: 1, paddingBottom: 4 }}>
                 <div style={{ height: 6, borderRadius: 6, background: 'rgba(255,255,255,0.05)', overflow: 'hidden', marginBottom: 6 }}>
                   <div style={{
                     height: '100%', borderRadius: 6,
@@ -1077,10 +1086,10 @@ function EducationSection() {
         </div>
 
         {/* RIGHT — Secondary cards + highlights */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="edu-side" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Intermediate */}
-          <div style={{
+          <div className="edu-sub-card" style={{
             borderRadius: 20, padding: '20px 22px', overflow: 'hidden',
             background: 'radial-gradient(ellipse at 0% 50%, rgba(245,158,11,0.1) 0%, rgba(5,5,5,0.97) 65%)',
             border: '1.5px solid rgba(245,158,11,0.2)',
@@ -1088,7 +1097,7 @@ function EducationSection() {
             transform: revealed ? 'translateX(0)' : 'translateX(28px)',
             transition: 'all 0.7s ease 0.25s',
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+            <div className="edu-sub-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
               <div>
                 <div style={{ fontSize: 9, color: '#f59e0b', fontFamily: 'monospace', letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 4 }}>Intermediate · MPC</div>
                 <h3 style={{ fontSize: 16, fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.2 }}>Sri Sai Junior College</h3>
@@ -1113,7 +1122,7 @@ function EducationSection() {
           </div>
 
           {/* Class X */}
-          <div style={{
+          <div className="edu-classx" style={{
             borderRadius: 20, padding: '20px 22px', position: 'relative', overflow: 'hidden',
             background: 'radial-gradient(ellipse at 0% 50%, rgba(52,211,153,0.08) 0%, rgba(5,5,5,0.97) 65%)',
             border: '1.5px solid rgba(52,211,153,0.18)',
@@ -1125,7 +1134,7 @@ function EducationSection() {
               <span style={{ fontSize: 9 }}>⭐</span>
               <span style={{ fontSize: 8, color: '#34d399', fontFamily: 'monospace', letterSpacing: '0.1em' }}>PERFECT</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+            <div className="edu-sub-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
               <div>
                 <div style={{ fontSize: 9, color: '#34d399', fontFamily: 'monospace', letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 4 }}>Secondary · Class X</div>
                 <h3 style={{ fontSize: 16, fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.2 }}>Little Star High School</h3>
@@ -1250,7 +1259,7 @@ function LeadershipSection() {
   const tags = ['Event Management', 'Team Coordination', 'Mentoring', 'Public Speaking', 'AI/ML Education']
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', padding: '24px 40px 16px' }}>
+    <div className="lead-section section-root" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', padding: '24px 40px 16px' }}>
 
 
       {/* Corner accent glows */}
@@ -1271,13 +1280,13 @@ function LeadershipSection() {
       </div>
 
       {/* ── Main Grid ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.45fr', gap: 20, height: 'calc(100% - 90px)' }}>
+      <div className="lead-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1.45fr', gap: 20, height: 'calc(100% - 90px)' }}>
 
         {/* LEFT COLUMN */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="lead-left" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Command Center card */}
-          <div style={{
+          <div className="lead-cmd" style={{
             position: 'relative', flex: 1, borderRadius: 22,
             background: 'radial-gradient(ellipse at 28% 24%, rgba(124,58,237,0.14) 0%, rgba(5,5,5,0.97) 68%)',
             border: '1.5px solid rgba(124,58,237,0.28)',
@@ -1374,7 +1383,7 @@ function LeadershipSection() {
           </div>
 
           {/* IKARUS card */}
-          <div style={{
+          <div className="lead-ikarus" style={{
             borderRadius: 18,
             background: 'linear-gradient(135deg, rgba(232,121,249,0.1) 0%, rgba(5,5,5,0.97) 80%)',
             border: '1px solid rgba(232,121,249,0.22)',
@@ -1397,10 +1406,10 @@ function LeadershipSection() {
         </div>
 
         {/* RIGHT COLUMN */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="lead-right" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Stats nodes */}
-          <div style={{
+          <div className="lead-nodes" style={{
             display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10,
             opacity: revealed ? 1 : 0,
             transform: revealed ? 'translateY(0)' : 'translateY(18px)',
@@ -1432,7 +1441,7 @@ function LeadershipSection() {
           </div>
 
           {/* Terminal */}
-          <div style={{
+          <div className="lead-terminal" style={{
             flex: 1, borderRadius: 18,
             background: 'rgba(3,4,10,0.97)',
             border: '1px solid rgba(124,58,237,0.18)',
@@ -1500,6 +1509,7 @@ function ProjectsSection() {
   const [panelKey, setPanelKey] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [tab,      setTab]      = useState<'brief'|'modules'|'stack'>('brief')
+  const panelRef = useRef<HTMLDivElement>(null)
 
   /* Each orb: position as % of field, size px, float & morph timing */
   const BLOB_META = [
@@ -1614,6 +1624,10 @@ function ProjectsSection() {
     setActive(i)
     setTab('brief')
     setPanelKey(k => k + 1)
+    // On stacked layouts the detail panel sits below the orb field — bring it into view.
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+      setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+    }
   }
 
   const p = active !== null ? projs[active] : null
@@ -1621,7 +1635,7 @@ function ProjectsSection() {
   const STATUS_DOT: Record<string, string> = { ACTIVE:'#4ade80', DEPLOYED:'#06b6d4', COMPLETE:'#818cf8' }
 
   return (
-    <div style={{ width:'100%', height:'100%', display:'flex', flexDirection:'column', overflow:'hidden', position:'relative', background:'#050505' }}>
+    <div className="proj-section section-root" style={{ width:'100%', height:'100%', display:'flex', flexDirection:'column', overflow:'hidden', position:'relative', background:'#050505' }}>
 
       {/* ── Subtle edge vignette — stays behind content ── */}
       <div style={{ position:'absolute', inset:0, pointerEvents:'none', zIndex:0,
@@ -1630,7 +1644,7 @@ function ProjectsSection() {
       {/* ── Header ── */}
       <div style={{
         flexShrink:0, display:'flex', alignItems:'center', gap:10, padding:'12px 20px 9px',
-        position:'relative', zIndex:2,
+        position:'relative', zIndex:2, flexWrap:'wrap', rowGap:4,
         opacity:revealed?1:0, transform:revealed?'none':'translateY(-10px)', transition:'all 0.5s ease',
       }}>
         <div style={{ display:'flex', alignItems:'center', gap:7 }}>
@@ -1642,16 +1656,16 @@ function ProjectsSection() {
       </div>
 
       {/* ── Body ── */}
-      <div style={{ flex:1, display:'flex', minHeight:0, overflow:'hidden', position:'relative', zIndex:2 }}>
+      <div className="proj-body" style={{ flex:1, display:'flex', minHeight:0, overflow:'hidden', position:'relative', zIndex:2 }}>
 
         {/* ══ LEFT: Quantum Orb Field ══ */}
-        <div style={{ flex:'0 0 58%', position:'relative', overflow:'hidden' }}>
+        <div className="proj-field" style={{ flex:'0 0 58%', position:'relative', overflow:'hidden' }}>
 
           {/* Soft background glows per orb */}
           {projs.map((proj, i) => {
             const m = BLOB_META[i]
             return (
-              <div key={`glow-${i}`} style={{
+              <div key={`glow-${i}`} className={`proj-glow proj-glow-${i}`} style={{
                 position:'absolute',
                 left:`${m.x}%`, top:`${m.y}%`,
                 width: m.sz * 3, height: m.sz * 3,
@@ -1692,7 +1706,7 @@ function ProjectsSection() {
             const isHv = hovered === i
             return (
               /* Float wrapper — handles vertical drift */
-              <div key={proj.id} style={{
+              <div key={proj.id} className={`proj-orb proj-orb-${i}`} style={{
                 position:'absolute', left:`${m.x}%`, top:`${m.y}%`,
                 zIndex: isAc ? 20 : isHv ? 15 : 8,
                 animationName:'float-bob',
@@ -1759,7 +1773,7 @@ function ProjectsSection() {
                 </div>
 
                 {/* Floating label — always visible */}
-                <div style={{
+                <div className="proj-orb-label" style={{
                   position:'absolute', bottom:`calc(100% - ${m.sz * 0.38}px)`,
                   left:'50%', transform:'translateX(-50%)',
                   textAlign:'center', pointerEvents:'none', whiteSpace:'nowrap',
@@ -1799,7 +1813,7 @@ function ProjectsSection() {
         </div>
 
         {/* ══ RIGHT: Project detail panel ══ */}
-        <div style={{
+        <div className="proj-panel" ref={panelRef} style={{
           flex:1, display:'flex', flexDirection:'column',
           borderLeft:'1px solid rgba(255,255,255,0.08)',
           overflow:'hidden', position:'relative',
@@ -1807,7 +1821,7 @@ function ProjectsSection() {
         }}>
           {p === null ? (
             /* Empty state */
-            <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:20 }}>
+            <div className="proj-empty" style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:20 }}>
               <div style={{
                 width:72, height:72, borderRadius:'50%',
                 border:'1px solid rgba(167,139,250,0.25)',
@@ -1831,7 +1845,7 @@ function ProjectsSection() {
             </div>
           ) : (
             /* Detail panel */
-            <div key={panelKey} style={{
+            <div className="proj-detail" key={panelKey} style={{
               flex:1, display:'flex', flexDirection:'column', overflow:'hidden',
               animation:'reveal-right 0.4s cubic-bezier(0.22,1,0.36,1) both',
             }}>
@@ -1840,7 +1854,7 @@ function ProjectsSection() {
 
               {/* Header */}
               <div style={{ padding:'14px 18px 10px', borderBottom:`1px solid ${p.color}15`, flexShrink:0 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', rowGap:6 }}>
                   <span style={{ fontSize:36, filter:`drop-shadow(0 0 14px ${p.color}88)` }}>{p.emoji}</span>
                   <div style={{ flex:1, minWidth:0 }}>
                     <h3 style={{ fontSize:'clamp(16px,2.4vw,26px)', fontWeight:900, color:'#fff', margin:'0 0 3px', letterSpacing:'-0.02em', lineHeight:1 }}>{p.title}</h3>
@@ -1880,7 +1894,7 @@ function ProjectsSection() {
               </div>
 
               {/* Tab content */}
-              <div style={{ flex:1, overflowY:'auto', padding:'14px 18px', display:'flex', flexDirection:'column', gap:10 }}>
+              <div className="proj-tab-content" style={{ flex:1, overflowY:'auto', padding:'14px 18px', display:'flex', flexDirection:'column', gap:10 }}>
 
                 {tab === 'brief' && (
                   <>
@@ -2036,13 +2050,13 @@ function SkillsSection() {
   }))
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 116px)', background: '#050505', overflow: 'hidden', position: 'relative' }}>
+    <div className="skills-section section-root" style={{ display: 'flex', height: 'calc(100vh - 116px)', background: '#050505', overflow: 'hidden', position: 'relative' }}>
 
       {/* LEFT: Constellation map */}
-      <div style={{ flex: '0 0 48%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', padding: '24px 0' }}>
+      <div className="skills-left" style={{ flex: '0 0 48%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', padding: '24px 0' }}>
 
         {/* Section header */}
-        <div style={{ position: 'absolute', top: 28, left: 36, animation: 'fade-in 0.7s ease both' }}>
+        <div className="skills-header" style={{ position: 'absolute', top: 28, left: 36, animation: 'fade-in 0.7s ease both' }}>
           <p style={{ fontSize: 10, color: '#7c3aed', letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 700, margin: '0 0 4px' }}>06 / Skills</p>
           <h2 style={{ fontSize: 24, fontWeight: 900, color: '#f1f5f9', letterSpacing: '-0.03em', margin: 0, lineHeight: 1.1 }}>
             Tech{' '}
@@ -2054,7 +2068,7 @@ function SkillsSection() {
         </div>
 
         {/* SVG galaxy map */}
-        <svg viewBox="0 0 400 400" style={{ width: 360, height: 360 }}>
+        <svg className="skills-svg" viewBox="0 0 400 400" style={{ width: 360, height: 360 }}>
           <defs>
             {GROUPS.map((g, i) => (
               <radialGradient key={i} id={`sg${i}`} cx="50%" cy="50%" r="50%">
@@ -2160,10 +2174,10 @@ function SkillsSection() {
       </div>
 
       {/* VERTICAL DIVIDER */}
-      <div style={{ width: 1, alignSelf: 'stretch', margin: '44px 0', background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.09) 25%, rgba(255,255,255,0.09) 75%, transparent)' }} />
+      <div className="skills-divider" style={{ width: 1, alignSelf: 'stretch', margin: '44px 0', background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.09) 25%, rgba(255,255,255,0.09) 75%, transparent)' }} />
 
       {/* RIGHT: Skills detail */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '32px 44px', position: 'relative', overflow: 'hidden' }}>
+      <div className="skills-right" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '32px 44px', position: 'relative', overflow: 'hidden' }}>
 
         {/* Animated scan line */}
         <div ref={scanRef} style={{
@@ -2345,7 +2359,7 @@ function CertificatesSection() {
   const progressPct = total > 1 ? ((safeIdx) / (total - 1)) * 100 : 100
 
   return (
-    <div style={{
+    <div className="certs-section section-root" style={{
       position: 'relative',
       width: '100%',
       height: '100%',
@@ -2373,7 +2387,7 @@ function CertificatesSection() {
       }} />
 
       {/* ── MINIMAL EDITORIAL HEADER ── */}
-      <div style={{
+      <div className="certs-header" style={{
         position: 'relative',
         zIndex: 3,
         display: 'flex',
@@ -2419,7 +2433,7 @@ function CertificatesSection() {
         </div>
 
         {/* Hairline underline filter bar */}
-        <div style={{
+        <div className="certs-tabs" style={{
           display: 'flex',
           alignItems: 'center',
           gap: 24,
@@ -2478,7 +2492,7 @@ function CertificatesSection() {
       </div>
 
       {/* ── CENTERPIECE GALLERY STAGE ── */}
-      <div style={{
+      <div className="certs-stage" style={{
         position: 'relative',
         zIndex: 2,
         flex: 1,
@@ -2492,6 +2506,7 @@ function CertificatesSection() {
         {/* Previous flanking ghost card */}
         {prev && (
           <button
+            className="cert-ghost cert-ghost-prev"
             onClick={() => go(-1)}
             aria-label={`View previous: ${prev.title}`}
             style={{
@@ -2532,6 +2547,7 @@ function CertificatesSection() {
         {/* Active Hero Museum Frame */}
         {current && (
           <div
+            className="cert-hero"
             key={`hero-${activeCat}-${safeIdx}`}
             onClick={() => setFullscreen(true)}
             role="button"
@@ -2563,6 +2579,7 @@ function CertificatesSection() {
             <span style={{ position: 'absolute', bottom: 4, right: 4, width: 10, height: 10, borderBottom: '1px solid rgba(212,175,55,0.65)', borderRight: '1px solid rgba(212,175,55,0.65)', pointerEvents: 'none' }} />
 
             <img
+              className="cert-hero-img"
               src={current.img}
               alt={current.title}
               style={{
@@ -2580,6 +2597,7 @@ function CertificatesSection() {
         {/* Next flanking ghost card */}
         {next && (
           <button
+            className="cert-ghost cert-ghost-next"
             onClick={() => go(1)}
             aria-label={`View next: ${next.title}`}
             style={{
@@ -2620,7 +2638,7 @@ function CertificatesSection() {
 
       {/* ── EDITORIAL CAPTION & SCRUB RAIL ── */}
       {current && (
-        <div style={{
+        <div className="certs-caption-wrap" style={{
           position: 'relative',
           zIndex: 3,
           display: 'flex',
@@ -2666,7 +2684,7 @@ function CertificatesSection() {
           </div>
 
           {/* Controls row: Prev · Progress Rail · Counter · Next · Expand */}
-          <div style={{
+          <div className="cert-controls" style={{
             width: '100%',
             maxWidth: 660,
             display: 'flex',
@@ -2674,6 +2692,7 @@ function CertificatesSection() {
             gap: 16,
           }}>
             <button
+              className="cert-nav-btn"
               onClick={() => go(-1)}
               aria-label="Previous credential"
               style={{
@@ -2704,7 +2723,7 @@ function CertificatesSection() {
             </button>
 
             {/* Hairline progress rail */}
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div className="cert-progress" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{
                 position: 'relative',
                 flex: 1,
@@ -2734,6 +2753,7 @@ function CertificatesSection() {
             </div>
 
             <button
+              className="cert-nav-btn"
               onClick={() => go(1)}
               aria-label="Next credential"
               style={{
@@ -2764,6 +2784,7 @@ function CertificatesSection() {
             </button>
 
             <button
+              className="cert-view-btn"
               onClick={() => setFullscreen(true)}
               style={{
                 padding: '7px 14px',
@@ -2800,6 +2821,7 @@ function CertificatesSection() {
       {/* ── FULLSCREEN LIGHTBOX ── */}
       {fullscreen && current && (
         <div
+          className="cert-lightbox"
           style={{
             position: 'fixed',
             inset: 0,
@@ -2814,6 +2836,7 @@ function CertificatesSection() {
           onClick={() => setFullscreen(false)}
         >
           <button
+            className="cert-lb-close"
             onClick={() => setFullscreen(false)}
             aria-label="Close preview"
             style={{
@@ -2837,6 +2860,7 @@ function CertificatesSection() {
           </button>
 
           <button
+            className="cert-lb-prev"
             onClick={e => { e.stopPropagation(); go(-1) }}
             aria-label="Previous"
             style={{
@@ -2861,6 +2885,7 @@ function CertificatesSection() {
           </button>
 
           <button
+            className="cert-lb-next"
             onClick={e => { e.stopPropagation(); go(1) }}
             aria-label="Next"
             style={{
@@ -2885,6 +2910,7 @@ function CertificatesSection() {
           </button>
 
           <div
+            className="cert-lb-content"
             onClick={e => e.stopPropagation()}
             style={{
               display: 'flex',
@@ -2895,7 +2921,7 @@ function CertificatesSection() {
               maxHeight: '90vh',
             }}
           >
-            <div style={{
+            <div className="cert-lb-frame" style={{
               padding: 14,
               borderRadius: 6,
               background: 'linear-gradient(155deg, #ffffff 0%, #f1efe9 100%)',
@@ -2903,6 +2929,7 @@ function CertificatesSection() {
               boxShadow: '0 40px 120px rgba(0,0,0,0.85)',
             }}>
               <img
+                className="cert-lb-img"
                 src={current.img}
                 alt={current.title}
                 style={{
@@ -2986,13 +3013,13 @@ function ContactSection() {
   }
 
   return (
-    <div className="h-full flex overflow-hidden relative" style={{ padding: '18px 28px', gap: 0 }}>
+    <div className="contact-section section-root h-full flex overflow-hidden relative" style={{ padding: '18px 28px', gap: 0 }}>
 
       {/* faint "08" watermark */}
       <div className="absolute select-none pointer-events-none" style={{ right: '-2%', bottom: '-8%', fontSize: '32vw', fontWeight: 900, lineHeight: 1, letterSpacing: '-0.05em', color: 'rgba(244,114,182,0.028)', zIndex: 0 }}>08</div>
 
       {/* ══ LEFT — Contact info ══ */}
-      <div className="flex flex-col justify-center min-w-0 pr-8" style={{ flex: '0 0 44%', zIndex: 1, borderRight: '1px solid rgba(255,255,255,0.055)' }}>
+      <div className="contact-left flex flex-col justify-center min-w-0 pr-8" style={{ flex: '0 0 44%', zIndex: 1, borderRight: '1px solid rgba(255,255,255,0.055)' }}>
 
         <div className="flex items-center gap-2 mb-5" style={{ animation: 'reveal-left 0.55s cubic-bezier(0.22,1,0.36,1) both' }}>
           <div style={{ width: 20, height: 1.5, background: 'linear-gradient(90deg,#f472b6,#fb7185)', borderRadius: 2 }} />
@@ -3062,7 +3089,7 @@ function ContactSection() {
       </div>
 
       {/* ══ RIGHT — Form ══ */}
-      <div className="flex flex-col justify-center flex-1 min-w-0 pl-8" style={{ zIndex: 1 }}>
+      <div className="contact-right flex flex-col justify-center flex-1 min-w-0 pl-8" style={{ zIndex: 1 }}>
 
         {sent ? (
           <div style={{ textAlign: 'center', padding: '24px', animation: 'scale-in 0.5s cubic-bezier(0.22,1,0.36,1) both' }}>
@@ -3269,7 +3296,7 @@ export default function Portfolio() {
     <>
       {!loaderDone && <PageLoader onComplete={onLoaderDone} />}
 
-      <div className={`bg-[#050505] text-slate-100 transition-opacity duration-700 ${loaderDone ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`portfolio-shell bg-[#050505] text-slate-100 transition-opacity duration-700 ${loaderDone ? 'opacity-100' : 'opacity-0'}`}>
 
         {/* BACKGROUND */}
         <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
@@ -3297,7 +3324,7 @@ export default function Portfolio() {
         )}
 
         {/* NAVBAR */}
-        <header className="fixed top-0 inset-x-0 z-50 h-14 flex items-center justify-between px-6 md:px-12 backdrop-blur-xl border-b border-white/[0.07]"
+        <header className="site-header fixed top-0 inset-x-0 z-50 h-14 flex items-center justify-between px-6 md:px-12 backdrop-blur-xl border-b border-white/[0.07]"
           style={{ background: 'rgba(5,5,5,0.5)' }}>
           {/* Brand — logo + full name on one line */}
           <button onClick={goToFlower} className="flex items-center gap-3 group">
@@ -3383,7 +3410,7 @@ export default function Portfolio() {
         </header>
 
         {menuOpen && (
-          <div className="fixed top-14 inset-x-0 z-50 bg-[#050505]/98 backdrop-blur-2xl border-b border-white/10 md:hidden">
+          <div className="mobile-menu fixed top-14 inset-x-0 z-50 bg-[#050505]/98 backdrop-blur-2xl border-b border-white/10 md:hidden">
             <button onClick={() => { goToFlower(); setMenuOpen(false) }} className="flex items-center gap-3 w-full px-6 py-3 border-b border-white/5 text-sm text-cyan-400">
               <Home size={13} /> Flower Home
             </button>
@@ -3405,10 +3432,10 @@ export default function Portfolio() {
 
         {/* ══ SECTION VIEW — single section, scrollable, back button only ══ */}
         {view === 'section' && (
-          <div className="overflow-y-auto" style={{ height: 'calc(100vh - 56px)', marginTop: '56px' }}>
+          <div className="section-scroller overflow-y-auto" style={{ height: 'calc(100vh - 56px)', marginTop: '56px' }}>
 
             {/* Sticky back button */}
-            <div className="sticky top-0 z-40 flex justify-center pt-4 pb-3 pointer-events-none">
+            <div className="section-backbar sticky top-0 z-40 flex justify-center pt-4 pb-3 pointer-events-none">
               <button onClick={goToFlower}
                 className="pointer-events-auto flex items-center gap-2 px-5 py-2 rounded-full border border-cyan-500/30 bg-[#050505]/90 backdrop-blur-xl text-cyan-400 text-xs font-semibold hover:bg-cyan-500/15 hover:border-cyan-500/50 transition-all shadow-lg shadow-cyan-500/10">
                 <Home size={13} /> Back to Flower
@@ -3417,13 +3444,13 @@ export default function Portfolio() {
 
             {/* 01 ABOUT */}
             {current === 0 && (
-              <div className="h-full flex overflow-hidden relative" style={{ padding: '18px 28px 18px 28px', gap: 0 }}>
+              <div className="about-section section-root h-full flex overflow-hidden relative" style={{ padding: '18px 28px 18px 28px', gap: 0 }}>
 
                 {/* faint "01" watermark */}
                 <div className="absolute select-none pointer-events-none" style={{ right: '-2%', bottom: '-8%', fontSize: '32vw', fontWeight: 900, lineHeight: 1, letterSpacing: '-0.05em', color: 'rgba(232,121,249,0.028)', zIndex: 0 }}>01</div>
 
                 {/* ══ LEFT — Quote + Identity ══ */}
-                <div className="flex flex-col justify-center min-w-0 pr-8" style={{ flex: '0 0 44%', zIndex: 1, borderRight: '1px solid rgba(255,255,255,0.055)' }}>
+                <div className="about-left flex flex-col justify-center min-w-0 pr-8" style={{ flex: '0 0 44%', zIndex: 1, borderRight: '1px solid rgba(255,255,255,0.055)' }}>
 
                   {/* section label */}
                   <div className="flex items-center gap-2 mb-5" style={{ animation: 'reveal-left 0.55s cubic-bezier(0.22,1,0.36,1) both' }}>
@@ -3440,7 +3467,7 @@ export default function Portfolio() {
                   </div>
 
                   {/* status row */}
-                  <div className="flex items-center gap-2 mb-6" style={{ animation: 'reveal-left 0.55s cubic-bezier(0.22,1,0.36,1) 130ms both' }}>
+                  <div className="about-status flex items-center gap-2 mb-6" style={{ animation: 'reveal-left 0.55s cubic-bezier(0.22,1,0.36,1) 130ms both' }}>
                     <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#7c3aed', display: 'inline-block', boxShadow: '0 0 8px #7c3aed', animation: 'pulse-glow 2s ease-in-out infinite', flexShrink: 0 }} />
                     <span style={{ fontSize: 11.5, color: '#64748b', fontWeight: 600, letterSpacing: '0.02em' }}>AI Developer &amp; Builder · Open to Work · Hyderabad</span>
                   </div>
@@ -3486,7 +3513,7 @@ export default function Portfolio() {
                 </div>
 
                 {/* ══ RIGHT — Story panels ══ */}
-                <div className="flex flex-col justify-center flex-1 min-w-0 pl-8 gap-4" style={{ zIndex: 1 }}>
+                <div className="about-right flex flex-col justify-center flex-1 min-w-0 pl-8 gap-4" style={{ zIndex: 1 }}>
 
                   {([
                     {

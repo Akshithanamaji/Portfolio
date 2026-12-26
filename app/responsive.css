@@ -1,0 +1,643 @@
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE LAYER — tablets & phones only
+   Desktop / laptop styles (>= 1024px) are defined inline in the
+   components and are intentionally left untouched by this file.
+   Every rule below lives inside a max-width media query.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────
+   TABLET & BELOW (≤ 1023px)
+   ───────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .portfolio-shell {
+    min-height: 100dvh;
+  }
+
+  /* Fixed navbar breathing room */
+  .site-header {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  .mobile-menu {
+    max-height: calc(100dvh - 56px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Section view switches from an inner 100vh scroller to natural page flow */
+  .section-scroller {
+    height: auto !important;
+    min-height: calc(100dvh - 56px);
+    overflow: visible !important;
+  }
+
+  .section-backbar {
+    top: 56px !important;
+    padding-top: 12px !important;
+    padding-bottom: 10px !important;
+  }
+
+  /* Every section wrapper grows with content instead of clipping to the viewport */
+  .section-root {
+    height: auto !important;
+    overflow: hidden !important;
+  }
+
+  /* ── FLOWER LANDING ── */
+  .flower-root {
+    top: 56px !important;
+    bottom: 0 !important;
+  }
+
+  /* ── ABOUT (01) ── */
+  .about-section {
+    min-height: calc(100dvh - 56px - 60px);
+    padding: 20px 24px 28px !important;
+  }
+
+  /* ── EDUCATION (02) ── */
+  .edu-section {
+    padding: 22px 24px 30px !important;
+  }
+
+  .edu-grid {
+    height: auto !important;
+  }
+
+  /* ── LEADERSHIP (03) ── */
+  .lead-section {
+    padding: 22px 24px 32px !important;
+  }
+
+  .lead-grid {
+    height: auto !important;
+  }
+
+  /* ── EXPERIENCE (04) ── */
+  .exp-section {
+    padding: 20px 24px 32px !important;
+  }
+
+  .exp-scroll {
+    overflow: visible !important;
+  }
+
+  /* ── PROJECTS (05) ── */
+  .proj-section {
+    min-height: calc(100dvh - 56px);
+  }
+
+  .proj-body {
+    flex-direction: column !important;
+    overflow: visible !important;
+  }
+
+  .proj-field {
+    flex: none !important;
+    width: 100% !important;
+    height: 600px !important;
+    overflow: hidden !important;
+  }
+
+  /* Re-flow the orb field into a balanced 3×3 grid for narrow screens */
+  .proj-glow {
+    display: none !important;
+  }
+
+  .proj-field > svg {
+    display: none !important;
+  }
+
+  .proj-orb-0 { left: calc(23% + 53px) !important;  top: calc(18% + 53px) !important; }
+  .proj-orb-3 { left: calc(49% + 49.5px) !important; top: calc(18% + 49.5px) !important; }
+  .proj-orb-8 { left: calc(76% + 44px) !important;  top: calc(18% + 44px) !important; }
+  .proj-orb-1 { left: calc(23% + 48px) !important;  top: calc(50% + 48px) !important; }
+  .proj-orb-2 { left: calc(49% + 46px) !important;  top: calc(50% + 46px) !important; }
+  .proj-orb-5 { left: calc(76% + 45px) !important;  top: calc(50% + 45px) !important; }
+  .proj-orb-4 { left: calc(23% + 43px) !important;  top: calc(82% + 43px) !important; }
+  .proj-orb-6 { left: calc(49% + 41.5px) !important; top: calc(82% + 41.5px) !important; }
+  .proj-orb-7 { left: calc(76% + 44px) !important;  top: calc(82% + 44px) !important; }
+
+  /* Centre each floating label beneath its orb */
+  .proj-orb-label {
+    left: 0 !important;
+    transform: translate(-50%, 16px) !important;
+  }
+
+  .proj-panel {
+    flex: none !important;
+    width: 100% !important;
+    min-height: 280px;
+    border-left: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    overflow: visible !important;
+    scroll-margin-top: 110px;
+  }
+
+  .proj-empty {
+    min-height: 280px;
+  }
+
+  .proj-detail {
+    overflow: visible !important;
+  }
+
+  .proj-tab-content {
+    overflow: visible !important;
+  }
+
+  /* ── SKILLS (06) ── */
+  .skills-section {
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: calc(100dvh - 56px);
+    overflow: visible !important;
+  }
+
+  .skills-left {
+    flex: none !important;
+    width: 100%;
+    justify-content: flex-start !important;
+    padding: 100px 16px 22px !important;
+  }
+
+  .skills-header {
+    top: 20px !important;
+    left: 20px !important;
+    right: 20px !important;
+  }
+
+  .skills-svg {
+    width: min(360px, 78vw) !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+    display: block;
+  }
+
+  .skills-divider {
+    width: auto !important;
+    height: 1px !important;
+    align-self: stretch !important;
+    margin: 0 20px !important;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255, 255, 255, 0.09) 25%,
+      rgba(255, 255, 255, 0.09) 75%,
+      transparent
+    ) !important;
+  }
+
+  .skills-right {
+    flex: none !important;
+    width: 100%;
+    justify-content: flex-start !important;
+    padding: 28px 20px 38px !important;
+    overflow: visible !important;
+  }
+
+  /* ── CERTIFICATES (07) ── */
+  .certs-section {
+    min-height: calc(100dvh - 56px);
+    padding: 24px 24px 28px !important;
+    gap: 14px;
+  }
+
+  .certs-stage {
+    padding: 16px 0 12px !important;
+  }
+
+  /* Hide the flanking 3D ghost cards so the active credential gets full focus */
+  .cert-ghost {
+    display: none !important;
+  }
+
+  .cert-hero {
+    max-width: min(100%, 540px) !important;
+  }
+
+  .cert-controls {
+    max-width: 620px !important;
+  }
+
+  /* ── CONTACT (08) ── */
+  .contact-section {
+    min-height: calc(100dvh - 56px - 60px);
+    padding: 22px 24px 40px !important;
+  }
+
+  /* Prevent iOS Safari from auto-zooming form fields on focus */
+  .contact-section input,
+  .contact-section textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   PHONES (≤ 767px)
+   ───────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .site-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  /* ── FLOWER LANDING ── */
+  .flower-panel {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 16px !important;
+    width: auto !important;
+    max-height: 58dvh;
+    overflow-y: auto;
+    transform: none !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── ABOUT (01) ── */
+  .about-section {
+    flex-direction: column !important;
+    padding: 18px 16px 30px !important;
+    gap: 20px !important;
+  }
+
+  .about-left {
+    flex: none !important;
+    width: 100%;
+    padding-right: 0 !important;
+    padding-bottom: 20px;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  }
+
+  .about-right {
+    width: 100%;
+    padding-left: 0 !important;
+    gap: 12px !important;
+  }
+
+  .about-right > div {
+    padding: 14px 16px !important;
+  }
+
+  .about-status {
+    align-items: flex-start !important;
+    margin-bottom: 18px !important;
+  }
+
+  .about-section blockquote {
+    margin-bottom: 16px !important;
+  }
+
+  /* ── EDUCATION (02) ── */
+  .edu-section {
+    padding: 18px 16px 30px !important;
+  }
+
+  .edu-main-card {
+    padding: 20px 18px !important;
+  }
+
+  .edu-sub-card {
+    padding: 18px 16px !important;
+  }
+
+  .edu-classx {
+    padding: 18px 16px !important;
+  }
+
+  .edu-cgpa {
+    flex-wrap: wrap;
+    gap: 10px 14px !important;
+    padding: 12px 14px !important;
+  }
+
+  .edu-cgpa-bar {
+    min-width: 120px;
+  }
+
+  .edu-sub-head {
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+
+  /* ── LEADERSHIP (03) ── */
+  .lead-section {
+    padding: 18px 16px 32px !important;
+  }
+
+  .lead-cmd {
+    padding: 20px 18px !important;
+  }
+
+  .lead-ikarus {
+    padding: 14px 16px !important;
+  }
+
+  .lead-nodes {
+    gap: 8px !important;
+  }
+
+  /* ── EXPERIENCE (04) ── */
+  .exp-section {
+    padding: 16px 16px 32px !important;
+  }
+
+  .exp-row {
+    justify-content: center !important;
+  }
+
+  .exp-card {
+    width: 100% !important;
+  }
+
+  .exp-stats {
+    margin-top: 18px !important;
+  }
+
+  /* ── PROJECTS (05) ── */
+  .proj-field {
+    height: 560px !important;
+  }
+
+  /* ── SKILLS (06) ── */
+  .skills-left {
+    padding: 96px 12px 20px !important;
+  }
+
+  .skills-header {
+    left: 16px !important;
+    right: 16px !important;
+  }
+
+  .skills-divider {
+    margin: 0 16px !important;
+  }
+
+  .skills-right {
+    padding: 26px 16px 36px !important;
+  }
+
+  /* ── CERTIFICATES (07) ── */
+  .certs-section {
+    padding: 18px 16px 28px !important;
+  }
+
+  .certs-header {
+    gap: 10px !important;
+  }
+
+  .certs-tabs {
+    gap: 4px 14px !important;
+    padding: 0 2px !important;
+  }
+
+  .certs-stage {
+    padding: 12px 0 10px !important;
+  }
+
+  .cert-hero {
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+  }
+
+  .cert-hero-img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 46dvh !important;
+    object-fit: contain !important;
+  }
+
+  .certs-caption-wrap {
+    gap: 12px !important;
+  }
+
+  .cert-controls {
+    gap: 8px !important;
+  }
+
+  .cert-nav-btn {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .cert-progress {
+    gap: 8px !important;
+    min-width: 0;
+  }
+
+  .cert-progress > span {
+    font-size: 10px !important;
+  }
+
+  .cert-view-btn {
+    padding: 6px 10px !important;
+  }
+
+  /* Fullscreen certificate lightbox */
+  .cert-lightbox {
+    padding: 58px 12px 24px !important;
+  }
+
+  .cert-lb-close {
+    top: 12px !important;
+    right: 12px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .cert-lb-prev {
+    left: 6px !important;
+    width: 36px !important;
+    height: 36px !important;
+    z-index: 10 !important;
+    background: rgba(8, 8, 12, 0.82) !important;
+    border-color: rgba(255, 255, 255, 0.32) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+  }
+
+  .cert-lb-next {
+    right: 6px !important;
+    width: 36px !important;
+    height: 36px !important;
+    z-index: 10 !important;
+    background: rgba(8, 8, 12, 0.82) !important;
+    border-color: rgba(255, 255, 255, 0.32) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+  }
+
+  .cert-lb-content {
+    width: 100%;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 90px) !important;
+    gap: 12px !important;
+  }
+
+  .cert-lb-frame {
+    padding: 8px !important;
+    max-width: 100%;
+  }
+
+  .cert-lb-img {
+    max-width: 100% !important;
+    max-height: 66dvh !important;
+    width: auto;
+    height: auto;
+  }
+
+  /* ── CONTACT (08) ── */
+  .contact-section {
+    padding: 18px 16px 40px !important;
+  }
+}
+
+/* Short landscape phones: keep the flower info panel as a compact bottom sheet */
+@media (max-width: 1023px) and (max-height: 520px) {
+  .flower-panel {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 10px !important;
+    width: auto !important;
+    max-height: 76dvh;
+    overflow-y: auto;
+    transform: none !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Stack two-column tablet layouts into a single column */
+@media (max-width: 900px) {
+  .edu-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .edu-side {
+    gap: 12px !important;
+  }
+
+  .lead-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .lead-left,
+  .lead-right {
+    gap: 12px !important;
+  }
+
+  .lead-terminal {
+    min-height: 220px;
+  }
+
+  .contact-section {
+    flex-direction: column !important;
+    gap: 28px !important;
+  }
+
+  .contact-left {
+    flex: none !important;
+    width: 100%;
+    padding-right: 0 !important;
+    padding-bottom: 24px;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  }
+
+  .contact-right {
+    width: 100%;
+    padding-left: 0 !important;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   SMALL PHONES (≤ 420px)
+   ───────────────────────────────────────────── */
+@media (max-width: 420px) {
+  .lead-nodes {
+    gap: 6px !important;
+  }
+
+  .lead-nodes > div {
+    padding: 12px 4px !important;
+  }
+
+  .proj-field {
+    height: 540px !important;
+  }
+
+  .cert-tabs {
+    gap: 4px 12px !important;
+  }
+}
+
+/* Very small phones (≤ 359px): let long orb names wrap instead of colliding */
+@media (max-width: 359px) {
+  .proj-orb-label {
+    white-space: normal !important;
+    width: 96px;
+  }
+
+  .proj-orb-label > div:first-child {
+    font-size: 10px !important;
+    line-height: 1.15;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   RESUME PAGE (mobile / tablet)
+   ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .resume-container {
+    padding: 24px 18px !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+  }
+
+  .resume-name {
+    font-size: 24px !important;
+  }
+
+  .resume-header p {
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+
+  .resume-row {
+    flex-wrap: wrap !important;
+    gap: 2px 10px !important;
+  }
+
+  .resume-row > span,
+  .resume-date {
+    white-space: normal !important;
+  }
+
+  .resume-container ul {
+    padding-left: 18px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .resume-container {
+    padding: 20px 14px !important;
+  }
+}
